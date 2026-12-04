@@ -1,86 +1,150 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Button } from "@/components/ui/button";
-import { ArrowDownIcon, Code, Laptop, TestTube } from "lucide-react";
+import { ArrowRightIcon, MailIcon, LinkedinIcon, GithubIcon, MapPinIcon, CheckIcon, SparklesIcon } from "lucide-react";
+import { profile, stats } from "@/data/profile";
+
+const testLines = [
+  'auth › signs in with valid credentials',
+  'portfolio › renders live prices',
+  'checkout › completes order end-to-end',
+  'api › GET /v1/holdings returns 200',
+  'ai › summarises report via LLM',
+];
+
+const RotatingRole: React.FC = () => {
+  const [index, setIndex] = useState(0);
+  useEffect(() => {
+    const id = window.setInterval(() => setIndex((i) => (i + 1) % profile.roles.length), 2600);
+    return () => window.clearInterval(id);
+  }, []);
+  return (
+    <span key={index} className="inline-block animate-role bg-gradient-to-r from-blue-600 via-indigo-600 to-fuchsia-500 bg-clip-text text-transparent dark:from-blue-400 dark:via-indigo-400 dark:to-fuchsia-400">
+      {profile.roles[index]}
+    </span>
+  );
+};
 
 const Hero: React.FC = () => {
-  const scrollToAbout = () => {
-    document.getElementById('about')?.scrollIntoView({ behavior: 'smooth' });
-  };
-
   return (
-    <section id="home" className="relative py-24 md:py-36 overflow-hidden">
-      <div className="container mx-auto px-4">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
-          <div className="relative z-10">
-            <div className="inline-block px-4 py-1.5 mb-6 text-sm font-medium rounded-full bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300">
-              Software Engineer & QA Specialist
-            </div>
-            <h1 className="text-4xl font-bold tracking-tight sm:text-5xl md:text-6xl lg:text-7xl">
-              <span className="block">Hi, I&apos;m</span>
-              <span className="block bg-gradient-to-r from-blue-600 to-indigo-600 dark:from-blue-400 dark:to-indigo-400 bg-clip-text text-transparent mt-2">
-                Syeda Sobia Gerdazi
-              </span>
-            </h1>
-            <p className="mt-6 max-w-2xl text-lg md:text-xl text-zinc-600 dark:text-zinc-400">
-              Passionate about creating robust, user-friendly applications with expertise in React development and test automation.
-            </p>
-            <div className="mt-8 flex flex-wrap gap-4">
-              <Button 
-                onClick={scrollToAbout}
-                className="group bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700"
-                size="lg"
-              >
-                Learn More
-                <ArrowDownIcon className="ml-2 h-4 w-4 transition-transform group-hover:translate-y-1" />
-              </Button>
-              <Button 
-                variant="outline" 
-                size="lg"
-                className="border-blue-200 dark:border-blue-800 hover:bg-blue-50 dark:hover:bg-blue-900/30"
-                asChild
-              >
-                <a href="#contact">Contact Me</a>
-              </Button>
+    <section id="home" className="relative overflow-hidden pb-8 pt-12 md:pb-12 md:pt-20">
+      {/* Background */}
+      <div className="pointer-events-none absolute inset-0 -z-10" aria-hidden="true">
+        <div className="absolute inset-0 bg-grid [mask-image:radial-gradient(ellipse_at_top,black_30%,transparent_70%)]" />
+        <div className="absolute -top-24 left-1/2 h-[28rem] w-[28rem] -translate-x-1/2 rounded-full bg-indigo-400/30 blur-3xl dark:bg-indigo-600/20" />
+        <div className="absolute right-0 top-40 h-72 w-72 rounded-full bg-fuchsia-400/20 blur-3xl dark:bg-fuchsia-600/10" />
+        <div className="absolute left-0 top-64 h-72 w-72 rounded-full bg-sky-400/20 blur-3xl dark:bg-sky-600/10" />
+      </div>
+
+      <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-14 px-4 sm:px-6 lg:grid-cols-[1.15fr_1fr]">
+        <div className="animate-fade-up">
+          <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3.5 py-1.5 text-sm font-medium text-emerald-700 dark:border-emerald-500/20 dark:bg-emerald-500/10 dark:text-emerald-300">
+            <span className="relative flex h-2 w-2">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
+            </span>
+            Open to remote opportunities
+          </div>
+
+          <h1 className="text-4xl font-extrabold tracking-tight text-zinc-900 sm:text-5xl lg:text-6xl dark:text-white">
+            Hi, I&apos;m {profile.name.split(' ').slice(0, 2).join(' ')}
+            <span className="mt-1 block">{profile.name.split(' ').slice(2).join(' ')}</span>
+          </h1>
+          <p className="mt-4 text-2xl font-bold sm:text-3xl" aria-live="polite">
+            <RotatingRole />
+          </p>
+
+          <p className="mt-6 max-w-xl text-lg leading-relaxed text-zinc-600 dark:text-zinc-400">
+            {profile.tagline}
+          </p>
+
+          <div className="mt-8 flex flex-wrap items-center gap-3">
+            <Button
+              asChild
+              size="lg"
+              className="group rounded-full bg-gradient-to-r from-blue-600 via-indigo-600 to-fuchsia-500 px-7 text-white shadow-lg shadow-indigo-500/30 hover:opacity-95 dark:text-white"
+            >
+              <a href="#projects">
+                View my work
+                <ArrowRightIcon className="transition-transform group-hover:translate-x-1" />
+              </a>
+            </Button>
+            <Button asChild variant="outline" size="lg" className="rounded-full px-7">
+              <a href="#contact">
+                <MailIcon /> Get in touch
+              </a>
+            </Button>
+            <div className="ml-1 flex items-center gap-1">
+              <a href={profile.linkedin} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" className="rounded-full p-2.5 text-zinc-500 transition-colors hover:bg-white hover:text-indigo-600 dark:hover:bg-zinc-800 dark:hover:text-indigo-400">
+                <LinkedinIcon className="h-5 w-5" />
+              </a>
+              <a href={profile.github} target="_blank" rel="noopener noreferrer" aria-label="GitHub" className="rounded-full p-2.5 text-zinc-500 transition-colors hover:bg-white hover:text-indigo-600 dark:hover:bg-zinc-800 dark:hover:text-indigo-400">
+                <GithubIcon className="h-5 w-5" />
+              </a>
             </div>
           </div>
-          
-          <div className="relative hidden md:block">
-            <div className="relative w-full h-[400px]">
-              {/* Animated floating elements */}
-              <div className="absolute top-1/4 left-1/4 p-6 bg-white dark:bg-zinc-800 rounded-xl shadow-lg transform rotate-3 hover-lift">
-                <Code className="h-8 w-8 text-blue-600 dark:text-blue-400 mb-2" />
-                <h3 className="text-lg font-semibold">React Development</h3>
-                <p className="text-sm text-zinc-600 dark:text-zinc-400">Building modern web applications</p>
+
+          <p className="mt-6 flex items-center gap-1.5 text-sm text-zinc-500 dark:text-zinc-400">
+            <MapPinIcon className="h-4 w-4" /> {profile.location}
+          </p>
+        </div>
+
+        {/* Visual: test-run card */}
+        <div className="relative animate-fade-up [animation-delay:150ms]">
+          <div className="absolute -inset-4 -z-10 rounded-[2rem] bg-gradient-to-br from-blue-500/20 via-indigo-500/20 to-fuchsia-500/20 blur-2xl" aria-hidden="true" />
+          <div className="overflow-hidden rounded-2xl border border-zinc-200/80 bg-white/90 shadow-2xl shadow-indigo-500/10 backdrop-blur dark:border-zinc-700/70 dark:bg-zinc-900/90">
+            <div className="flex items-center gap-2 border-b border-zinc-200 px-4 py-3 dark:border-zinc-800">
+              <span className="h-3 w-3 rounded-full bg-rose-400" />
+              <span className="h-3 w-3 rounded-full bg-amber-400" />
+              <span className="h-3 w-3 rounded-full bg-emerald-400" />
+              <span className="ml-3 font-mono text-xs text-zinc-500 dark:text-zinc-400">npx playwright test</span>
+            </div>
+            <div className="space-y-2.5 p-5 font-mono text-[13px]">
+              {testLines.map((line, i) => (
+                <div
+                  key={line}
+                  className="flex animate-fade-up items-center gap-2.5 text-zinc-700 opacity-0 dark:text-zinc-300"
+                  style={{ animationDelay: `${400 + i * 250}ms` }}
+                >
+                  <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
+                    <CheckIcon className="h-3 w-3" strokeWidth={3} />
+                  </span>
+                  <span className="truncate">{line}</span>
+                </div>
+              ))}
+              <div
+                className="mt-4 flex animate-fade-up items-center justify-between border-t border-dashed border-zinc-200 pt-4 opacity-0 dark:border-zinc-700"
+                style={{ animationDelay: '1700ms' }}
+              >
+                <span className="font-semibold text-emerald-600 dark:text-emerald-400">5 passed</span>
+                <span className="text-zinc-500">(2.4s)</span>
               </div>
-              
-              <div className="absolute top-1/2 right-1/4 p-6 bg-white dark:bg-zinc-800 rounded-xl shadow-lg transform -rotate-2 hover-lift">
-                <TestTube className="h-8 w-8 text-indigo-600 dark:text-indigo-400 mb-2" />
-                <h3 className="text-lg font-semibold">QA Automation</h3>
-                <p className="text-sm text-zinc-600 dark:text-zinc-400">Ensuring software quality</p>
-              </div>
-              
-              <div className="absolute bottom-1/4 left-1/3 p-6 bg-white dark:bg-zinc-800 rounded-xl shadow-lg transform rotate-1 hover-lift">
-                <Laptop className="h-8 w-8 text-purple-600 dark:text-purple-400 mb-2" />
-                <h3 className="text-lg font-semibold">UI/UX Design</h3>
-                <p className="text-sm text-zinc-600 dark:text-zinc-400">Creating intuitive interfaces</p>
-              </div>
+            </div>
+          </div>
+
+          <div className="absolute -bottom-14 -left-6 hidden animate-float items-center gap-3 rounded-2xl border border-zinc-200 bg-white px-4 py-3 shadow-xl sm:flex dark:border-zinc-700 dark:bg-zinc-900">
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-fuchsia-500 to-indigo-600 text-white">
+              <SparklesIcon className="h-5 w-5" />
+            </span>
+            <div>
+              <p className="text-sm font-semibold text-zinc-900 dark:text-white">AI + Quality</p>
+              <p className="text-xs text-zinc-500 dark:text-zinc-400">LLM features, tested end-to-end</p>
             </div>
           </div>
         </div>
       </div>
-      
-      {/* Background gradient */}
-      <div className="absolute inset-0 -z-10 bg-gradient-to-b from-blue-50 to-white dark:from-blue-950/20 dark:to-zinc-950" aria-hidden="true"></div>
-      
-      {/* Decorative elements */}
-      <div className="absolute top-1/4 right-0 -z-10 transform translate-x-1/2 blur-3xl opacity-20 dark:opacity-10 animate-pulse" aria-hidden="true">
-        <div className="aspect-square h-64 bg-gradient-to-br from-blue-600 to-purple-600 rounded-full"></div>
-      </div>
-      <div className="absolute bottom-1/4 left-0 -z-10 transform -translate-x-1/2 blur-3xl opacity-20 dark:opacity-10 animate-pulse" aria-hidden="true">
-        <div className="aspect-square h-72 bg-gradient-to-tr from-blue-400 to-indigo-600 rounded-full"></div>
-      </div>
-      <div className="absolute top-1/2 left-1/2 -z-10 transform -translate-x-1/2 -translate-y-1/2 blur-3xl opacity-10 dark:opacity-5" aria-hidden="true">
-        <div className="aspect-square h-96 bg-gradient-to-r from-indigo-500 to-purple-500 rounded-full"></div>
+
+      {/* Stats */}
+      <div className="mx-auto mt-24 max-w-6xl px-4 sm:px-6">
+        <dl className="grid grid-cols-2 gap-4 md:grid-cols-4">
+          {stats.map((s) => (
+            <div key={s.label} className="flex flex-col-reverse rounded-2xl border border-zinc-200/80 bg-white/70 p-5 text-center backdrop-blur dark:border-zinc-800 dark:bg-zinc-900/60">
+              <dt className="order-2 mt-1 text-sm text-zinc-600 dark:text-zinc-400">{s.label}</dt>
+              <dd className="bg-gradient-to-r from-blue-600 to-fuchsia-500 bg-clip-text text-3xl font-extrabold text-transparent sm:text-4xl dark:from-blue-400 dark:to-fuchsia-400">
+                {s.value}
+              </dd>
+            </div>
+          ))}
+        </dl>
       </div>
     </section>
   );

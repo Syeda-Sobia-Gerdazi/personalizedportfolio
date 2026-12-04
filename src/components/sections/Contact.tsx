@@ -1,161 +1,160 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Button } from "@/components/ui/button";
-import { MailIcon, LinkedinIcon, GithubIcon, MapPinIcon, SendIcon } from "lucide-react";
+import { MailIcon, LinkedinIcon, GithubIcon, MapPinIcon, SendIcon, CopyIcon, CheckIcon } from "lucide-react";
+import SectionHeading from "@/components/common/SectionHeading";
+import Reveal from "@/components/common/Reveal";
+import { profile } from "@/data/profile";
+
+// Phone number intentionally omitted for privacy.
+const channels = [
+  { icon: MailIcon, label: "Email", value: profile.email, href: `mailto:${profile.email}`, color: "from-blue-500 to-indigo-600" },
+  { icon: LinkedinIcon, label: "LinkedIn", value: profile.linkedinLabel, href: profile.linkedin, color: "from-sky-500 to-blue-700" },
+  { icon: GithubIcon, label: "GitHub", value: profile.githubLabel, href: profile.github, color: "from-zinc-600 to-zinc-900" },
+  { icon: MapPinIcon, label: "Location", value: profile.location, color: "from-emerald-500 to-teal-600" },
+];
+
+type FormState = { name: string; email: string; message: string };
+type Errors = Partial<Record<keyof FormState, string>>;
+
+const inputClass =
+  "w-full rounded-xl border border-zinc-300 bg-white px-4 py-2.5 text-zinc-900 shadow-sm placeholder:text-zinc-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:placeholder:text-zinc-500";
+
+function validate(f: FormState): Errors {
+  const e: Errors = {};
+  if (!f.name.trim()) e.name = "Please enter your name.";
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.trim())) e.email = "Please enter a valid email address.";
+  if (f.message.trim().length < 10) e.message = "Message should be at least 10 characters.";
+  return e;
+}
 
 const Contact: React.FC = () => {
+  const [form, setForm] = useState<FormState>({ name: "", email: "", message: "" });
+  const [errors, setErrors] = useState<Errors>({});
+  const [sent, setSent] = useState(false);
+  const [copied, setCopied] = useState(false);
+
+  const update = (key: keyof FormState) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    setForm((f) => ({ ...f, [key]: e.target.value }));
+    if (errors[key]) setErrors((er) => ({ ...er, [key]: undefined }));
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const found = validate(form);
+    setErrors(found);
+    if (Object.keys(found).length > 0) return;
+
+    const subject = encodeURIComponent(`Portfolio enquiry from ${form.name.trim()}`);
+    const body = encodeURIComponent(`${form.message.trim()}\n\n${form.name.trim()}\n${form.email.trim()}`);
+    window.location.href = `mailto:${profile.email}?subject=${subject}&body=${body}`;
+    setSent(true);
+  };
+
+  const copyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(profile.email);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      /* clipboard unavailable; ignore */
+    }
+  };
+
   return (
-    <section id="contact" className="py-20 relative overflow-hidden">
-      <div className="container mx-auto px-4">
-        <div className="text-center mb-12">
-          <h2 className="text-3xl font-bold tracking-tight sm:text-4xl mb-4">
-            Get In Touch
-          </h2>
-          <div className="h-1 w-20 bg-gradient-to-r from-blue-600 to-indigo-600 mx-auto rounded-full"></div>
-          <p className="mt-4 text-lg text-zinc-700 dark:text-zinc-300 max-w-2xl mx-auto">
-            I'm always open to discussing new projects, opportunities, or collaborations.
-          </p>
-        </div>
-        
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
-          <div className="relative">
-            <div className="bg-white dark:bg-zinc-800 rounded-xl shadow-xl p-8 border border-zinc-200 dark:border-zinc-700 hover-lift">
-              <h3 className="text-xl font-semibold mb-6 text-center">Contact Information</h3>
-              
-              <div className="space-y-6">
-                <div className="flex items-start gap-4 group">
-                  <div className="bg-gradient-to-br from-blue-500 to-indigo-600 p-3 rounded-full text-white group-hover:scale-110 transition-transform shadow-md">
-                    <MailIcon className="h-6 w-6" />
-                  </div>
-                  <div>
-                    <h3 className="font-medium text-zinc-900 dark:text-white">Email</h3>
-                    <a 
-                      href="mailto:sobiagerdazi2014@gmail.com" 
-                      className="text-blue-600 dark:text-blue-400 hover:underline group-hover:text-blue-700 dark:group-hover:text-blue-300 transition-colors"
-                    >
-                      sobiagerdazi2014@gmail.com
-                    </a>
-                  </div>
-                </div>
-                
-                {/* Phone number removed as requested by user for privacy */}
-                
-                <div className="flex items-start gap-4 group">
-                  <div className="bg-gradient-to-br from-blue-600 to-cyan-600 p-3 rounded-full text-white group-hover:scale-110 transition-transform shadow-md">
-                    <LinkedinIcon className="h-6 w-6" />
-                  </div>
-                  <div>
-                    <h3 className="font-medium text-zinc-900 dark:text-white">LinkedIn</h3>
-                    <a 
-                      href="https://www.linkedin.com/in/syeda-sobia-gerdazi-1b712a172/" 
-                      target="_blank" 
-                      rel="noopener noreferrer"
-                      className="text-blue-600 dark:text-blue-400 hover:underline group-hover:text-blue-700 dark:group-hover:text-blue-300 transition-colors"
-                    >
-                      linkedin.com/in/syeda-sobia-gerdazi-1b712a172
-                    </a>
-                  </div>
-                </div>
-                
-                <div className="flex items-start gap-4 group">
-                  <div className="bg-gradient-to-br from-purple-600 to-pink-600 p-3 rounded-full text-white group-hover:scale-110 transition-transform shadow-md">
-                    <GithubIcon className="h-6 w-6" />
-                  </div>
-                  <div>
-                    <h3 className="font-medium text-zinc-900 dark:text-white">GitHub</h3>
-                    <a 
-                      href="https://github.com/Syeda-Sobia-Gerdazi" 
-                      target="_blank" 
-                      rel="noopener noreferrer"
-                      className="text-blue-600 dark:text-blue-400 hover:underline group-hover:text-blue-700 dark:group-hover:text-blue-300 transition-colors"
-                    >
-                      github.com/Syeda-Sobia-Gerdazi
-                    </a>
-                  </div>
-                </div>
-                
-                <div className="flex items-start gap-4 group">
-                  <div className="bg-gradient-to-br from-teal-500 to-green-600 p-3 rounded-full text-white group-hover:scale-110 transition-transform shadow-md">
-                    <MapPinIcon className="h-6 w-6" />
-                  </div>
-                  <div>
-                    <h3 className="font-medium text-zinc-900 dark:text-white">Location</h3>
-                    <p className="text-zinc-700 dark:text-zinc-300 group-hover:text-zinc-800 dark:group-hover:text-zinc-300 transition-colors">
-                      Islamabad, Pakistan
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
-            
-            {/* Decorative element */}
-            <div className="absolute -z-10 -bottom-6 -left-6 w-24 h-24 bg-blue-100 dark:bg-blue-900/20 rounded-full blur-xl opacity-70 dark:opacity-30"></div>
-          </div>
-          
-          <div className="relative">
-            <div className="bg-white dark:bg-zinc-800 rounded-xl shadow-xl p-8 border border-zinc-200 dark:border-zinc-700 hover-lift">
-              <div className="flex items-center gap-3 mb-6 justify-center">
-                <SendIcon className="h-5 w-5 text-blue-600 dark:text-blue-400" />
-                <h3 className="text-xl font-semibold">Send Me a Message</h3>
-              </div>
-              
-              <form className="space-y-5">
-                <div>
-                  <label htmlFor="name" className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">
-                    Name
-                  </label>
-                  <input
-                    type="text"
-                    id="name"
-                    className="w-full px-4 py-2.5 border border-zinc-300 dark:border-zinc-700 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 dark:focus:ring-blue-400 focus:border-blue-500 dark:focus:border-blue-400 dark:bg-zinc-900 transition-colors"
-                    placeholder="Your name"
-                  />
-                </div>
-                
-                <div>
-                  <label htmlFor="email" className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">
-                    Email
-                  </label>
-                  <input
-                    type="email"
-                    id="email"
-                    className="w-full px-4 py-2.5 border border-zinc-300 dark:border-zinc-700 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 dark:focus:ring-blue-400 focus:border-blue-500 dark:focus:border-blue-400 dark:bg-zinc-900 transition-colors"
-                    placeholder="Your email"
-                  />
-                </div>
-                
-                <div>
-                  <label htmlFor="message" className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">
-                    Message
-                  </label>
-                  <textarea
-                    id="message"
-                    rows={5}
-                    className="w-full px-4 py-2.5 border border-zinc-300 dark:border-zinc-700 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 dark:focus:ring-blue-400 focus:border-blue-500 dark:focus:border-blue-400 dark:bg-zinc-900 transition-colors"
-                    placeholder="Your message"
-                  ></textarea>
-                </div>
-                
-                <Button 
-                  type="submit" 
-                  className="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white py-2.5 rounded-lg transition-all shadow-md hover:shadow-lg"
+    <section id="contact" className="scroll-mt-20 py-20 md:py-28">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6">
+        <SectionHeading
+          eyebrow="Contact"
+          title="Let's build something great"
+          description="I'm open to new roles, freelance projects and collaborations. Drop me a message and I'll get back to you."
+        />
+
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1fr_1.2fr]">
+          <Reveal className="space-y-4">
+            {channels.map(({ icon: Icon, label, value, href, color }) => {
+              const content = (
+                <>
+                  <span className={`inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br ${color} text-white shadow-md transition-transform group-hover:scale-105`}>
+                    <Icon className="h-5 w-5" />
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block text-sm text-zinc-500 dark:text-zinc-400">{label}</span>
+                    <span className="block truncate font-medium text-zinc-900 dark:text-white">{value}</span>
+                  </span>
+                </>
+              );
+              return href ? (
+                <a
+                  key={label}
+                  href={href}
+                  {...(href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                  className="card-surface group flex items-center gap-4 p-4 transition-colors hover:border-indigo-300 dark:hover:border-indigo-500/50"
                 >
-                  Send Message
-                </Button>
-              </form>
+                  {content}
+                </a>
+              ) : (
+                <div key={label} className="card-surface group flex items-center gap-4 p-4">
+                  {content}
+                </div>
+              );
+            })}
+
+            <button
+              type="button"
+              onClick={copyEmail}
+              className="inline-flex items-center gap-2 rounded-full px-1 text-sm font-medium text-indigo-600 hover:text-indigo-700 dark:text-indigo-400 dark:hover:text-indigo-300"
+            >
+              {copied ? <CheckIcon className="h-4 w-4" /> : <CopyIcon className="h-4 w-4" />}
+              {copied ? "Email copied!" : "Copy email address"}
+            </button>
+          </Reveal>
+
+          <Reveal delay={120} className="card-surface p-6 sm:p-8">
+            <div className="mb-6 flex items-center gap-3">
+              <SendIcon className="h-5 w-5 text-indigo-600 dark:text-indigo-400" />
+              <h3 className="text-xl font-semibold text-zinc-900 dark:text-white">Send me a message</h3>
             </div>
-            
-            {/* Decorative element */}
-            <div className="absolute -z-10 -top-6 -right-6 w-24 h-24 bg-indigo-100 dark:bg-indigo-900/20 rounded-full blur-xl opacity-70 dark:opacity-30"></div>
-          </div>
+
+            <form className="space-y-5" onSubmit={handleSubmit} noValidate>
+              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                <div>
+                  <label htmlFor="name" className="mb-1.5 block text-sm font-medium text-zinc-700 dark:text-zinc-300">Name</label>
+                  <input id="name" name="name" type="text" autoComplete="name" value={form.name} onChange={update("name")}
+                    aria-invalid={!!errors.name} aria-describedby={errors.name ? "name-error" : undefined}
+                    className={inputClass} placeholder="Your name" />
+                  {errors.name && <p id="name-error" className="mt-1.5 text-sm text-rose-600">{errors.name}</p>}
+                </div>
+                <div>
+                  <label htmlFor="email" className="mb-1.5 block text-sm font-medium text-zinc-700 dark:text-zinc-300">Email</label>
+                  <input id="email" name="email" type="email" autoComplete="email" value={form.email} onChange={update("email")}
+                    aria-invalid={!!errors.email} aria-describedby={errors.email ? "email-error" : undefined}
+                    className={inputClass} placeholder="you@example.com" />
+                  {errors.email && <p id="email-error" className="mt-1.5 text-sm text-rose-600">{errors.email}</p>}
+                </div>
+              </div>
+              <div>
+                <label htmlFor="message" className="mb-1.5 block text-sm font-medium text-zinc-700 dark:text-zinc-300">Message</label>
+                <textarea id="message" name="message" rows={5} value={form.message} onChange={update("message")}
+                  aria-invalid={!!errors.message} aria-describedby={errors.message ? "message-error" : undefined}
+                  className={inputClass} placeholder="Tell me about your project or role…" />
+                {errors.message && <p id="message-error" className="mt-1.5 text-sm text-rose-600">{errors.message}</p>}
+              </div>
+
+              <Button
+                type="submit"
+                size="lg"
+                className="w-full rounded-xl bg-gradient-to-r from-blue-600 via-indigo-600 to-fuchsia-500 text-white shadow-lg shadow-indigo-500/25 hover:opacity-95 dark:text-white"
+              >
+                <SendIcon /> Send message
+              </Button>
+              {sent && (
+                <p className="text-center text-sm text-emerald-600 dark:text-emerald-400" role="status">
+                  Your email app should open with the message ready to send. If it didn&apos;t, email me directly at {profile.email}.
+                </p>
+              )}
+            </form>
+          </Reveal>
         </div>
-      </div>
-      
-      {/* Background decoration */}
-      <div className="absolute right-0 bottom-0 -z-10 transform translate-x-1/3 translate-y-1/4 opacity-10 dark:opacity-5" aria-hidden="true">
-        <div className="w-64 h-64 rounded-full bg-gradient-to-br from-blue-500 to-purple-500 blur-3xl"></div>
-      </div>
-      <div className="absolute left-0 top-1/4 -z-10 transform -translate-x-1/3 opacity-10 dark:opacity-5" aria-hidden="true">
-        <div className="w-64 h-64 rounded-full bg-gradient-to-tr from-indigo-500 to-blue-500 blur-3xl"></div>
       </div>
     </section>
   );
